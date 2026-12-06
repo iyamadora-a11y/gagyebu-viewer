@@ -91,6 +91,65 @@ tr:last-child td{border-bottom:0}
 .welcome p{color:var(--muted);font-size:13.5px;margin:0 0 18px}
 .welcome ol{text-align:left;color:var(--ink-2);font-size:13.5px;padding-left:20px;margin:18px 0 0}
 .err{background:var(--crit-soft);color:var(--crit);padding:10px 12px;border-radius:var(--r-m);margin-top:12px;font-size:13px}
+/* ── 화면 공통 (v2): 결론 먼저, 한 줄 행, 누르면 펼침 ── */
+.pad{padding:12px 14px}
+.r.flat{cursor:default}
+.r.wide .d{width:42px}
+.r.wide .l2,.r.wide .det{margin-left:50px}
+.r .l2 .bar{flex:1;margin-top:0;align-self:center}
+.r .l2 .side{flex:none;font-size:11.5px;color:var(--muted)}
+.r .n .two{font-weight:500;font-size:13.5px}
+.r .a.pos{color:var(--inc)}.r .a.neg{color:var(--exp)}
+.limit{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.limit b{font-size:14px}.limit small{display:block;font-size:11.5px;color:var(--muted)}
+.limit .big{font-size:22px;font-weight:700;letter-spacing:-.04em}
+.limit .bar.full{grid-column:1/-1;margin-top:6px}
+.limit .bar>i{background:var(--accent)}
+.sec2 .st b.pos{color:var(--inc)}.sec2 .st b.neg{color:var(--exp)}
+
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 6px;text-align:center}
+.sum3 .c+.c{border-left:1px solid var(--line)}
+.sum3 .l{font-size:12px;color:var(--muted)}
+.sum3 .n{font-size:17px;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.sum3 .dl{display:block;font-size:11px;font-weight:600}
+.dl.up{color:var(--up)}.dl.down{color:var(--down)}
+.seg2{display:flex;background:var(--sunk);border-radius:var(--r-l);padding:3px;margin-bottom:12px}
+.seg2 button{all:unset;flex:1;text-align:center;padding:8px 0;border-radius:10px;font-weight:600;color:var(--muted);cursor:pointer;font-size:15px}
+.seg2 button small{margin-left:7px;font-weight:500;font-size:12.5px}
+.seg2 button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.sec2{padding:0}
+.sec2 .sh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px 12px;border-bottom:1px solid var(--line)}
+.sec2 .sh b{font-size:16px;letter-spacing:-.02em}
+.sec2 .sh small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+.sec2 .st{text-align:right;white-space:nowrap}
+.sec2 .st b{display:block;font-size:17px;letter-spacing:-.03em}
+.sec2 .st .dl{font-size:11.5px;font-weight:600}
+.cath{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;padding:9px 14px;background:var(--sunk);cursor:pointer;border-top:1px solid var(--line)}
+.sec2 .sh+.cath{border-top:0}
+.cath .cv{font-size:10px;color:var(--muted);transition:transform .15s ease;width:10px}
+.cath.folded .cv{transform:rotate(-90deg)}
+.cath .cn{font-weight:700;font-size:14px}
+.cath .cc{font-size:11px;color:var(--muted);background:var(--surface);border-radius:99px;padding:0 6px;min-width:18px;text-align:center}
+.cath .ca{margin-left:auto;font-weight:700;font-size:14px;white-space:nowrap}
+.cath .ca .dl{font-size:11px;margin-right:7px}
+.catbox.folded{display:none}
+.r{padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.catbox>.r:first-child{border-top:0}
+.sec2>.catbox:first-of-type>.r:first-child{border-top:0}
+.r:active{background:var(--hair)}
+.r .l1{display:flex;align-items:baseline;gap:8px}
+.r .d{flex:none;width:34px;font-size:12px;color:var(--muted);white-space:nowrap}
+.r .n{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .a{flex:none;font-weight:700;font-size:16px;letter-spacing:-.02em}
+.r .l2{display:flex;gap:8px;align-items:baseline;margin:1px 0 0 42px}
+.r .mm{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .l2 .dl{flex:none;font-size:11.5px;font-weight:600}
+.r .tag.m{background:var(--accent-soft);color:var(--accent-ink)}
+.r.todo .n::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#D29A2E;margin-right:6px;vertical-align:2px}
+.r .det{display:none;margin:9px 0 2px 42px;padding:9px 11px;background:var(--sunk);border-radius:var(--r-m)}
+.r.open .det{display:block}
+.r.open .n,.r.open .mm{white-space:normal}
+.r .det .kv{font-size:13px;gap:4px 12px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:13.5px;margin:0}
 .kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right}
 </style>
@@ -312,7 +371,7 @@ const WASM_B64 = 'AGFzbQEAAAABoARFYAJ/fwF/YAF/AX9gA39/fwBgA39/fwF/YAF/AGACf38AYA
 const SEC = { FIXED: '고정지출(현금)', CASH: '기타 현금 지출', CARD: '카드', INCARD: '카드값에 포함', INC_FIXED: '고정 수입', INC_ETC: '기타 수입' };
 const SEC_SHORT = { FIXED: '고정', CASH: '현금', CARD: '카드', INCARD: '카드 포함', INC_FIXED: '고정 수입', INC_ETC: '기타 수입' };
 const GROUPED = { FIXED: 1, INC_FIXED: 1 };
-const S = { db: null, tab: 'home', ym: null, months: [], q: '', secs: [], charts: [], info: null, fileName: '' };
+const S = { fold: {}, mview: 'exp', db: null, tab: 'home', ym: null, months: [], q: '', secs: [], charts: [], info: null, fileName: '' };
 const $ = id => document.getElementById(id);
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -399,29 +458,52 @@ function monthNav() {
   const go = n => { const j = i + n; if (j < 0 || j >= list.length) return; S.ym = list[j]; render(); };
   return h('div', { class: 'mnav' }, h('button', { 'aria-label': '이전 달', onclick: () => go(-1) }, '◀'), h('select', { 'aria-label': '월 선택', onchange: e => { S.ym = e.target.value; render(); } }, list.slice().reverse().map(ym => h('option', { value: ym, selected: ym === S.ym }, ymLabel(ym)))), h('button', { 'aria-label': '다음 달', onclick: () => go(1) }, '▶'));
 }
-function entryRow(e, showYm) {
-  const diff = (e.prev !== undefined && e.prev !== null && e.amount !== null) ? e.amount - e.prev : 0;
-  const meta = [showYm ? ymLabel(e.ym) : null, e.pay_date ? md(e.pay_date) : e.date_note, e.method, commaNums(e.memo)].filter(Boolean).join(' · ');
-  return h('div', { class: 'row' }, h('div', { class: 't' }, h('div', { class: 'nm' }, e.checked === 0 ? h('span', { class: 'tag', style: { marginLeft: 0, marginRight: '5px' } }, '미확인') : null, e.name, e.discount ? h('span', { class: 'tag' }, '할인') : null, showYm ? h('span', { class: 'tag' }, SEC_SHORT[e.section]) : null, e.expr ? h('span', { class: 'tag', title: e.expr }, '= ' + e.expr) : null), meta && h('div', { class: 'meta' }, meta)),
-    h('div', { class: 'a ' + (showYm && e.section.startsWith('INC_') ? 'pos' : '') }, h('span', {}, won(e.amount)), diff ? h('small', { class: diff > 0 ? 'up' : 'down' }, (diff > 0 ? '▲' : '▼') + won(Math.abs(diff))) : null));
+// 공통 행: 한 줄(왼쪽 날짜 · 이름 · 금액)이 기본. 비고·증감·막대가 있을 때만 둘째 줄. 누르면 상세가 펼쳐진다
+function rowEl(o) {
+  const det = o.details && o.details.filter(Boolean).length ? h('div', { class: 'det' }, h('dl', { class: 'kv' }, o.details.filter(Boolean).map(([k, v]) => [h('dt', {}, k), h('dd', { style: { whiteSpace: 'normal' } }, v)])), o.action || null) : null;
+  const l2 = (o.memo || o.delta || o.side || o.bar !== undefined) ? h('div', { class: 'l2' }, o.bar !== undefined ? h('span', { class: 'bar' }, h('i', { style: { width: Math.max(2, o.bar * 100) + '%' } })) : h('span', { class: 'mm' }, o.memo || ''), o.delta || null, o.side ? h('span', { class: 'side' }, o.side) : null) : null;
+  const row = h('div', { class: 'r' + (o.wide ? ' wide' : '') + (o.todo ? ' todo' : '') + (det ? '' : ' flat') },
+    h('div', { class: 'l1' }, h('span', { class: 'd' }, o.d || ''), h('span', { class: 'n' }, o.name, (o.tags || []).filter(Boolean).map(t => h('span', { class: 'tag' + (t.accent ? ' m' : '') }, t.text || t))), h('span', { class: 'a ' + (o.cls || '') }, o.amount)), l2, det);
+  if (det) { row.setAttribute('role', 'button'); row.tabIndex = 0; row.setAttribute('aria-expanded', 'false'); row.addEventListener('click', ev => { if (ev.target.closest('button')) return; const open = row.classList.toggle('open'); row.setAttribute('aria-expanded', String(open)); }); }
+  return row;
 }
+const deltaEl = (cur, prevV) => (prevV !== null && prevV !== undefined && cur !== prevV) ? h('span', { class: 'dl ' + (cur > prevV ? 'up' : 'down') }, (cur > prevV ? '▲' : '▼') + won(Math.abs(cur - prevV))) : null;
+const dayOf = e => e.pay_date ? (e.pay_date.slice(0, 7) === e.ym ? +e.pay_date.slice(8) + '일' : md(e.pay_date)) : (e.date_note || '');
+const isInc = e => e.section.startsWith('INC_');
+function entryDetails(e, extra) {
+  const diff = (e.prev !== undefined && e.prev !== null && e.amount !== null) ? e.amount - e.prev : 0;
+  return [...(extra || []),
+    e.pay_date ? [isInc(e) ? '입금일' : '결제일', e.pay_date] : (e.date_note ? ['날짜', e.date_note] : null),
+    e.method ? [isInc(e) ? '계좌' : '지불 방법', e.method] : null,
+    e.expr ? ['계산식', e.expr] : null,
+    (e.prev !== undefined && e.prev !== null) ? ['전월', won(e.prev) + (diff ? ` (${diff > 0 ? '+' : '−'}${won(Math.abs(diff))})` : ' (같음)')] : null,
+    e.memo ? ['비고', commaNums(e.memo)] : null];
+}
+function monthRow(e) {
+  const other = e.method && e.method !== S.mainMethod;      // 주로 쓰는 수단(토스뱅크)은 생략, 다른 수단만 표시
+  return rowEl({ d: dayOf(e), name: e.name, tags: [e.discount ? '할인' : null, other ? { text: e.method, accent: true } : null], amount: won(e.amount), memo: commaNums(e.memo) || '', delta: (e.prev !== undefined && e.prev !== null && e.amount !== null) ? deltaEl(e.amount, e.prev) : null, todo: e.checked === 0, details: entryDetails(e) });
+}
+const secCard = (title, note, right, body, attrs) => h('div', Object.assign({ class: 'card sec2' }, attrs || {}), h('div', { class: 'sh' }, h('div', {}, h('b', {}, title), note && h('small', {}, note)), right ? h('div', { class: 'st' }, right) : null), body);
+const sum3 = cells => h('div', { class: 'card sum3' }, cells.map(([label, v, cls, pv, txt]) => h('div', { class: 'c' }, h('div', { class: 'l' }, label), h('div', { class: 'n ' + (cls || '') }, txt || won(v)), (pv !== undefined ? deltaEl(v, pv) : null) || h('span', { class: 'dl' }, ' '))));
+function mainMethodOf(list) { const mc = {}; list.forEach(e => { if (e.method) mc[e.method] = (mc[e.method] || 0) + 1; }); return (Object.entries(mc).sort((a, b) => b[1] - a[1])[0] || [])[0] || ''; }
 
 // ── 화면 ──
 const TABS = [['home', '요약', '◧'], ['month', '월별', '▤'], ['search', '검색', '⌕'], ['stats', '통계', '◔'], ['claims', '보험', '✚']];
 const V = {};
 V.home = root => {
   const c = cur(), p = prev();
-  root.append(h('div', { class: 'kpis' }, kpi('총수입', c.income, 'pos', p && p.income), kpi('총지출', c.expense, 'neg', p && p.expense), kpi('수지', c.net, c.net < 0 ? 'neg' : '', p && p.net), kpi('저축', c.saving, '', p && p.saving)));
+  const entries = q('SELECT * FROM entries WHERE ym=? ORDER BY sort, id', [S.ym]); S.mainMethod = mainMethodOf(entries);
+  root.append(sum3([['수입', c.income, 'pos', p ? p.income : null], ['지출', c.expense, 'neg', p ? p.expense : null], ['수지', c.net, c.net < 0 ? 'neg' : '', p ? p.net : null]]));
   const comp = composition(c); const total = comp.reduce((s, x) => s + x.amount, 0);
-  const cc = h('div', { class: 'card' }, h('h3', {}, '지출 구성'));
-  if (comp.length) chart(cc, { type: 'doughnut', data: { labels: comp.map(x => x.label), datasets: [{ data: comp.map(x => x.amount), backgroundColor: comp.map((x, i) => colorOf(x.label, i)), borderWidth: 2, borderColor: T('surface') }] }, options: { cutout: '60%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, generateLabels: ch => ch.data.labels.map((l, i) => ({ text: `${l} ${Math.round(ch.data.datasets[0].data[i] / total * 100)}%`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: T('surface'), fontColor: T('ink-2'), index: i })) } }, tooltip: { callbacks: { label: x => ` ${won(x.raw)}원` } } } } });
-  root.append(cc);
-  const top = q(`SELECT * FROM entries WHERE ym=? AND section IN ('FIXED','CASH','CARD') AND amount>0 ORDER BY amount DESC LIMIT 7`, [S.ym]); const mx = Math.max(1, ...top.map(e => e.amount));
-  root.append(h('div', { class: 'card' }, h('h3', {}, '주요 지출'), top.map(e => h('div', { class: 'row' }, h('div', { class: 't' }, h('div', { class: 'nm' }, e.name, h('span', { class: 'tag' }, e.category || SEC_SHORT[e.section])), h('div', { class: 'bar' }, h('i', { style: { width: Math.max(2, e.amount / mx * 100) + '%' } }))), h('div', { class: 'a' }, won(e.amount))))));
+  if (comp.length) { const box = h('div', { class: 'pad' }); root.append(secCard('지출 구성', c.saving ? `저축 ${won(c.saving)}` + (c.income ? ` · 수입의 ${Math.round(c.saving / c.income * 100)}%` : '') : null, h('b', {}, won(c.expense)), box));
+    chart(box, { type: 'doughnut', data: { labels: comp.map(x => x.label), datasets: [{ data: comp.map(x => x.amount), backgroundColor: comp.map((x, i) => colorOf(x.label, i)), borderWidth: 2, borderColor: T('surface') }] }, options: { cutout: '60%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, generateLabels: ch => ch.data.labels.map((l, i) => ({ text: `${l} ${Math.round(ch.data.datasets[0].data[i] / total * 100)}%`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: T('surface'), fontColor: T('ink-2'), index: i })) } }, tooltip: { callbacks: { label: x => ` ${won(x.raw)}원` } } } } }); }
+  const top = entries.filter(e => ['FIXED', 'CASH', 'CARD'].includes(e.section) && e.amount > 0).sort((a, b) => b.amount - a.amount).slice(0, 7); const mx = Math.max(1, ...top.map(e => e.amount));
+  if (top.length) root.append(secCard('주요 지출', '금액이 큰 순서', null, h('div', { class: 'catbox' }, top.map((e, i) => rowEl({ d: String(i + 1), name: e.name, tags: [e.category || SEC_SHORT[e.section]], amount: won(e.amount), bar: e.amount / mx, details: entryDetails(e, [['구획', SEC[e.section]]]) })))));
   const m = q('SELECT * FROM months WHERE ym=?', [S.ym])[0];
-  if (m && m.bal_amount !== null) { const bal = m.bal_amount - (m.reserve_amount || 0); root.append(h('div', { class: 'card' }, h('h3', {}, '통장 잔액', m.bal_date && h('small', {}, md(m.bal_date) + ' 기준')), h('dl', { class: 'kv' }, h('dt', {}, '토스 잔액'), h('dd', {}, won(m.bal_amount)), h('dt', {}, 'KB 회비'), h('dd', {}, '− ' + won(m.reserve_amount || 0)), h('dt', {}, h('b', {}, '잔액')), h('dd', {}, h('b', { class: bal < 0 ? 'neg' : '' }, won(bal))), (m.payable || m.receivable) ? [h('dt', {}, '나갈 돈 / 들어올 돈'), h('dd', {}, `− ${won(m.payable || 0)} / + ${won(m.receivable || 0)}`)] : null))); }
-  const sch = q(`SELECT * FROM entries WHERE ym=? AND section IN ('FIXED','CASH','CARD') AND pay_date IS NOT NULL AND amount>0 ORDER BY pay_date, sort`, [S.ym]);
-  if (sch.length) root.append(h('div', { class: 'card' }, h('h3', {}, '결제 일정', h('small', {}, sch.length + '건')), sch.map(e => h('div', { class: 'row' }, h('div', { class: 'muted', style: { width: '44px', flex: 'none' } }, md(e.pay_date)), h('div', { class: 't' }, h('div', { class: 'nm' }, e.name, h('span', { class: 'tag' }, e.category || SEC_SHORT[e.section]))), h('div', { class: 'a' }, won(e.amount))))));
+  if (m && m.bal_amount !== null) { const bal = m.bal_amount - (m.reserve_amount || 0);
+    root.append(secCard('통장 잔액', m.bal_date ? md(m.bal_date) + ' 기준' : null, h('b', { class: bal < 0 ? 'neg' : '' }, won(bal)), h('div', { class: 'pad' }, h('dl', { class: 'kv' }, h('dt', {}, '토스 잔액'), h('dd', {}, won(m.bal_amount)), h('dt', {}, 'KB 회비'), h('dd', {}, '− ' + won(m.reserve_amount || 0)), (m.payable || m.receivable) ? [h('dt', {}, '나갈 돈 / 들어올 돈'), h('dd', {}, `− ${won(m.payable || 0)} / + ${won(m.receivable || 0)}`), h('dt', {}, '예상 잔액'), h('dd', {}, won(bal - (m.payable || 0) + (m.receivable || 0)))] : null)))); }
+  const sch = entries.filter(e => ['FIXED', 'CASH', 'CARD'].includes(e.section) && e.pay_date && e.amount > 0).sort((a, b) => a.pay_date.localeCompare(b.pay_date) || a.sort - b.sort);
+  if (sch.length) root.append(secCard('결제 일정', '날짜 순', h('b', {}, sch.length + '건'), h('div', { class: 'catbox' }, sch.map(e => rowEl({ d: dayOf(e), name: e.name, tags: [e.category || SEC_SHORT[e.section]], amount: won(e.amount), details: entryDetails(e) })))));
 };
 V.month = root => {
   const c = cur(), p = prev();
@@ -430,18 +512,34 @@ V.month = root => {
   const pcat = {}; if (p) for (const r of q('SELECT section, category, SUM(COALESCE(amount,0)) AS a FROM entries WHERE ym=? GROUP BY section, category', [p.ym])) pcat[r.section + '|' + r.category] = r.a;
   const dup = {}; entries.forEach(e => { const k = e.section + '|' + normName(e.name); dup[k] = (dup[k] || 0) + 1; });
   entries.forEach(e => { const k = e.section + '|' + normName(e.name); e.prev = (['FIXED', 'CARD', 'INCARD', 'INC_FIXED'].includes(e.section) && dup[k] === 1 && pm[k] !== undefined) ? pm[k] : null; });
+  S.mainMethod = mainMethodOf(entries);
+  if (S.mview !== 'inc') S.mview = 'exp';
+
+  // ① 맨 위에 그 달의 결론: 수입 · 지출 · 수지
+  root.append(sum3([['수입', c.income, 'pos', p ? p.income : null], ['지출', c.expense, 'neg', p ? p.expense : null], ['수지', c.net, c.net < 0 ? 'neg' : '', p ? p.net : null]]));
+  // ② 지출 / 수입 전환: 긴 화면을 둘로 나눈다
+  root.append(h('div', { class: 'seg2', role: 'tablist' }, [['exp', '지출', c.expense], ['inc', '수입', c.income]].map(([k, l, v]) => h('button', { class: S.mview === k ? 'on' : '', role: 'tab', 'aria-selected': String(S.mview === k), onclick: () => { S.mview = k; render(); } }, l, h('small', {}, won(v))))));
+
   const sec = (s, note) => {
     let list = entries.filter(e => e.section === s); if (!list.length) return null;
     if (s === 'CASH' || s === 'INC_ETC') list = list.slice().sort((a, b) => (a.pay_date || '9999').localeCompare(b.pay_date || '9999'));
     const total = list.reduce((x, e) => x + (e.amount || 0), 0);
     const body = [];
-    if (GROUPED[s]) { const cats = []; list.forEach(e => { if (!cats.includes(e.category)) cats.push(e.category); }); for (const cat of cats) { const items = list.filter(e => e.category === cat); const sub = items.reduce((x, e) => x + (e.amount || 0), 0); const pc = p ? (pcat[s + '|' + cat] || 0) : null; body.push(h('div', { class: 'cat' }, h('span', {}, cat || '(대분류 없음)'), h('span', {}, won(sub), pc !== null && sub !== pc ? h('small', { class: sub > pc ? 'up' : 'down', style: { marginLeft: '6px' } }, (sub > pc ? '▲' : '▼') + won(Math.abs(sub - pc))) : null)), items.map(e => entryRow(e))); } }
-    else body.push(list.map(e => entryRow(e)));
-    const pt = p ? (p.bySection[s] || 0) : null;      // 구획 합계의 전월 대비 (PC 화면과 같게)
-    const sd = pt !== null && total !== pt ? h('small', { class: 'sd ' + (total > pt ? 'up' : 'down') }, (total > pt ? '▲' : '▼') + won(Math.abs(total - pt))) : null;
-    return h('div', { class: 'card' }, h('h3', {}, SEC[s], note && h('small', {}, note), h('span', { class: 'v', 'data-sec': s }, won(total), sd)), body);
+    if (GROUPED[s]) {
+      const cats = []; list.forEach(e => { if (!cats.includes(e.category)) cats.push(e.category); });
+      for (const cat of cats) {
+        const items = list.filter(e => e.category === cat); const sub = items.reduce((x, e) => x + (e.amount || 0), 0); const key = s + '|' + cat;
+        const box = h('div', { class: 'catbox' + (S.fold[key] ? ' folded' : '') }, items.map(monthRow));
+        const head = h('button', { class: 'cath', 'aria-expanded': String(!S.fold[key]), onclick: () => { S.fold[key] = !S.fold[key]; box.classList.toggle('folded'); head.classList.toggle('folded'); head.setAttribute('aria-expanded', String(!S.fold[key])); } }, h('span', { class: 'cv' }, '▾'), h('span', { class: 'cn' }, cat || '(대분류 없음)'), h('span', { class: 'cc' }, items.length), h('span', { class: 'ca' }, deltaEl(sub, p ? (pcat[key] || 0) : null), won(sub)));
+        if (S.fold[key]) head.classList.add('folded');
+        body.push(head, box);
+      }
+    } else body.push(h('div', { class: 'catbox' }, list.map(monthRow)));
+    return h('div', { class: 'card sec2' }, h('div', { class: 'sh' }, h('div', {}, h('b', {}, SEC[s]), note && h('small', {}, note)), h('div', { class: 'st', 'data-sec': s }, h('b', {}, won(total)), deltaEl(total, p ? (p.bySection[s] || 0) : null))), body);
   };
-  root.append(sec('FIXED'), sec('CASH'), sec('CARD', '카드별 청구액'), h('div', { class: 'grand' }, h('span', {}, '지출 합'), h('span', { class: 'v neg' }, won(c.expense) + '원')), sec('INCARD', '지출 합에서 제외'), sec('INC_FIXED'), sec('INC_ETC'), h('div', { class: 'grand' }, h('span', {}, '수입 합'), h('span', { class: 'v pos' }, won(c.income) + '원')));
+  if (S.mview === 'exp') root.append(sec('FIXED'), sec('CASH'), sec('CARD', '카드별 청구액'), sec('INCARD', '지출 합에 넣지 않음'));
+  else root.append(sec('INC_FIXED'), sec('INC_ETC'));
+  root.append(h('div', { class: 'muted', style: { fontSize: '12px', textAlign: 'center', padding: '2px 0 6px' } }, '항목을 누르면 날짜 · 수단 · 비고가 펼쳐집니다'));
 };
 V.search = root => {
   const out = h('div', {});
@@ -449,11 +547,11 @@ V.search = root => {
     const w = [], p = [];
     if (S.secs.length) { w.push(`section IN (${S.secs.map(() => '?').join(',')})`); p.push(...S.secs); }
     for (const tok of S.q.trim().split(/\s+/).filter(Boolean)) { w.push('(name LIKE ? OR memo LIKE ? OR category LIKE ? OR method LIKE ?)'); const l = `%${tok}%`; p.push(l, l, l, l); }
-    if (!w.length) { out.replaceChildren(h('div', { class: 'card muted' }, '항목 이름, 비고, 결제수단으로 모든 달을 검색합니다.')); return; }
+    if (!w.length) { out.replaceChildren(h('div', { class: 'card muted', style: { textAlign: 'center' } }, '항목 이름, 비고, 결제수단으로 모든 달을 검색합니다.')); return; }
     const where = 'WHERE ' + w.join(' AND ');
     const agg = q(`SELECT COUNT(*) AS n, SUM(COALESCE(amount,0)) AS t FROM entries ${where}`, p)[0];
     const rows = q(`SELECT * FROM entries ${where} ORDER BY COALESCE(pay_date, ym) DESC, id DESC LIMIT 300`, p);
-    out.replaceChildren(h('div', { class: 'card' }, h('h3', {}, `${agg.n.toLocaleString()}건`, agg.n > rows.length && h('small', {}, `최근 ${rows.length}건 표시`), h('span', { class: 'v' }, won(agg.t || 0))), rows.length ? rows.map(e => entryRow(e, true)) : h('div', { class: 'muted' }, '결과가 없습니다.')));
+    out.replaceChildren(secCard(`${agg.n.toLocaleString()}건`, agg.n > rows.length ? `최근 ${rows.length}건 표시` : '최근 순', h('b', {}, won(agg.t || 0)), rows.length ? h('div', { class: 'catbox' }, rows.map(e => rowEl({ wide: true, d: ymShort(e.ym), name: e.name, tags: [SEC_SHORT[e.section]], amount: won(e.amount), cls: isInc(e) ? 'pos' : '', memo: commaNums(e.memo) || '', details: entryDetails(e, [['구획', SEC[e.section] + (e.category ? ' · ' + e.category : '')]]), action: h('button', { class: 'btn sm', style: { marginTop: '8px' }, onclick: () => { S.ym = e.ym; S.mview = isInc(e) ? 'inc' : 'exp'; S.tab = 'month'; render(); window.scrollTo(0, 0); } }, `${ymLabel(e.ym)} 보기`) }))) : h('div', { class: 'pad muted' }, '결과가 없습니다.')));
   };
   let timer;
   root.append(h('input', { type: 'search', value: S.q, placeholder: '검색: 한화생사고보상, 관리비, 토스뱅크…', enterkeyhint: 'search', oninput: e => { S.q = e.target.value; clearTimeout(timer); timer = setTimeout(run, 200); } }),
@@ -462,14 +560,17 @@ V.search = root => {
 };
 V.stats = root => {
   const rows = S.months.slice(-12);
-  const tc = h('div', { class: 'card' }, h('h3', {}, '월별 수입·지출', h('small', {}, `최근 ${rows.length}개월`)));
+  const tot = k => rows.reduce((x, r) => x + r[k], 0);
+  root.append(sum3([['월평균 수입', tot('income') / rows.length, 'pos'], ['월평균 지출', tot('expense') / rows.length, 'neg'], ['월평균 수지', tot('net') / rows.length, tot('net') < 0 ? 'neg' : '']]));
+  const box = h('div', { class: 'pad' });
+  root.append(secCard('월별 수입·지출', `최근 ${rows.length}개월`, null, box));
   const o = { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } }, tooltip: { callbacks: { label: x => ` ${x.dataset.label}: ${won(x.raw)}원` } } }, scales: { y: { ticks: { callback: man }, grid: { color: T('grid') } }, x: { grid: { display: false } } } };
   if (rows.length > 4) { const v = rows.flatMap(r => [r.income, r.expense]).sort((a, b) => a - b); const cap = v[Math.floor(v.length * 0.8)] * 1.5; if (v[v.length - 1] > cap) o.scales.y.max = Math.ceil(cap / 1e6) * 1e6; }
-  chart(tc, { data: { labels: rows.map(r => ymShort(r.ym)), datasets: [{ type: 'bar', label: '수입', data: rows.map(r => r.income), backgroundColor: T('c-inc'), borderRadius: 2 }, { type: 'bar', label: '지출', data: rows.map(r => r.expense), backgroundColor: T('c-exp'), borderRadius: 2 }, { type: 'line', label: '수지', data: rows.map(r => r.net), borderColor: T('c-net'), backgroundColor: T('c-net'), borderWidth: 1.5, pointRadius: 2, tension: .25 }] }, options: o });
-  root.append(tc);
-  const years = {}; for (const m of S.months) { const y = m.ym.slice(0, 4); years[y] = years[y] || { y, income: 0, expense: 0, net: 0, n: 0 }; years[y].income += m.income; years[y].expense += m.expense; years[y].net += m.net; years[y].n++; }
-  root.append(h('div', { class: 'card' }, h('h3', {}, '연도별'), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, '연도'), h('th', {}, '수입'), h('th', {}, '지출'), h('th', {}, '수지'))), h('tbody', {}, Object.values(years).map(y => h('tr', {}, h('td', {}, y.y, h('span', { class: 'tag' }, y.n + '개월')), h('td', {}, man(y.income)), h('td', {}, man(y.expense)), h('td', { class: y.net < 0 ? 'neg' : '' }, man(y.net))))))));
-  root.append(h('div', { class: 'card' }, h('h3', {}, '월별', h('small', {}, '눌러서 해당 달 보기')), h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, '월'), h('th', {}, '수입'), h('th', {}, '지출'), h('th', {}, '수지'))), h('tbody', {}, S.months.slice().reverse().map(m => h('tr', { onclick: () => { S.ym = m.ym; S.tab = 'month'; render(); } }, h('td', {}, ymShort(m.ym)), h('td', {}, won(m.income)), h('td', {}, won(m.expense)), h('td', { class: m.net < 0 ? 'neg' : '' }, won(m.net))))))));
+  chart(box, { data: { labels: rows.map(r => ymShort(r.ym)), datasets: [{ type: 'bar', label: '수입', data: rows.map(r => r.income), backgroundColor: T('c-inc'), borderRadius: 2 }, { type: 'bar', label: '지출', data: rows.map(r => r.expense), backgroundColor: T('c-exp'), borderRadius: 2 }, { type: 'line', label: '수지', data: rows.map(r => r.net), borderColor: T('c-net'), backgroundColor: T('c-net'), borderWidth: 1.5, pointRadius: 2, tension: .25 }] }, options: o });
+  const years = {}; for (const m of S.months) { const y = m.ym.slice(0, 4); years[y] = years[y] || { y, income: 0, expense: 0, net: 0, saving: 0, n: 0 }; years[y].income += m.income; years[y].expense += m.expense; years[y].net += m.net; years[y].saving += m.saving; years[y].n++; }
+  root.append(secCard('연도별', '수입 − 지출 = 수지 · 누르면 상세', null, h('div', { class: 'catbox' }, Object.values(years).reverse().map(y => rowEl({ wide: true, d: y.y, name: h('span', { class: 'two' }, h('span', { class: 'pos' }, man(y.income)), h('span', { class: 'muted' }, ' − '), h('span', { class: 'neg' }, man(y.expense))), tags: [y.n + '개월'], amount: man(y.net), cls: y.net < 0 ? 'neg' : '', details: [['수입', won(y.income)], ['지출', won(y.expense)], ['수지', won(y.net)], ['저축', won(y.saving)], ['월평균 지출', won(y.expense / y.n)]] })))));
+  const list = S.months.slice().reverse();
+  root.append(secCard('월별', '수입 − 지출 = 수지 · 누르면 상세', null, h('div', { class: 'catbox' }, list.map((m, i) => { const pv = list[i + 1]; return rowEl({ wide: true, d: ymShort(m.ym), name: h('span', { class: 'two' }, h('span', { class: 'pos' }, man(m.income)), h('span', { class: 'muted' }, ' − '), h('span', { class: 'neg' }, man(m.expense))), amount: won(m.net), cls: m.net < 0 ? 'neg' : '', details: [['수입', won(m.income)], ['지출', won(m.expense) + (pv ? ` (전월 대비 ${m.expense >= pv.expense ? '+' : '−'}${won(Math.abs(m.expense - pv.expense))})` : '')], ['고정지출', won(m.bySection.FIXED || 0)], ['기타 현금', won(m.bySection.CASH || 0)], ['카드', won(m.bySection.CARD || 0)], ['저축', won(m.saving)]], action: h('button', { class: 'btn sm', style: { marginTop: '8px' }, onclick: () => { S.ym = m.ym; S.tab = 'month'; render(); window.scrollTo(0, 0); } }, `${ymLabel(m.ym)} 보기`) }); }))));
 };
 V.claims = root => {
   const claims = q('SELECT * FROM claims ORDER BY visit_date, id'); const batches = q('SELECT * FROM claim_batches ORDER BY sort DESC, id DESC');
@@ -480,9 +581,13 @@ V.claims = root => {
   const mdj = P.join_date.slice(5); let cy = +today.slice(0, 4); if (today.slice(5) < mdj) cy--;
   const used = claims.filter(c => c.visit_date >= `${cy}-${mdj}` && c.visit_date < `${cy + 1}-${mdj}` && n(c.p_simple) > 0).length;
   const cost = claims.reduce((s, c) => s + c.cost, 0), paid = claims.reduce((s, c) => s + c.paid, 0) + n(P.prior_amount);
-  root.append(h('div', { class: 'kpis' }, kpi('진료비 합', cost, 'neg'), kpi('보험금 합', paid, 'pos'), kpi('차액', paid - cost, ''), h('div', { class: 'card kpi' }, h('div', { class: 'l' }, '이번 계약연도 남은 횟수'), h('div', { class: 'n ' + (used >= P.yearly_limit ? 'neg' : '') }, Math.max(0, P.yearly_limit - used) + '회'), h('div', { class: 'd' }, `${used}/${P.yearly_limit}회 사용`))));
+  root.append(sum3([['진료비', cost, 'neg'], ['보험금', paid, 'pos'], ['차액', paid - cost, '']]));
+  const remain = Math.max(0, P.yearly_limit - used);
+  root.append(h('div', { class: 'card limit' }, h('div', {}, h('b', {}, '이번 계약연도 남은 횟수'), h('small', {}, `${used}/${P.yearly_limit}회 사용 · ${cy}.${mdj.replace('-', '.')} ~ ${cy + 1}.${mdj.replace('-', '.')}`)), h('div', { class: 'big ' + (remain === 0 ? 'neg' : '') }, remain + '회'), h('div', { class: 'bar full' }, h('i', { style: { width: Math.min(100, used / P.yearly_limit * 100) + '%' } }))));
   for (const b of batches) { const list = claims.filter(c => c.batch_id === b.id); if (!list.length) continue;
-    root.append(h('div', { class: 'card' }, h('h3', {}, b.label || '청구 묶음', h('span', { class: 'v pos' }, '+' + won(list.reduce((s, c) => s + c.paid - c.cost, 0)))), list.map(c => h('div', { class: 'row' }, h('div', { class: 't' }, h('div', { class: 'nm' }, c.visit_date), h('div', { class: 'meta' }, [['진료', c.c_consult], ['도수', c.c_manual], ['물리', c.c_physio], ['기타', c.c_etc]].filter(x => x[1]).map(x => `${x[0]} ${won(x[1])}`).join(' · '), c.note ? ' · ' + c.note : '')), h('div', { class: 'a' }, won(c.paid), h('small', { class: 'muted' }, '진료비 ' + won(c.cost))))))); }
+    const bc = list.reduce((x, c) => x + c.cost, 0), bp = list.reduce((x, c) => x + c.paid, 0);
+    root.append(secCard(b.label || '청구 묶음', `${list.length}건 · 진료비 ${won(bc)} · 보험금 ${won(bp)}`, h('b', { class: 'pos' }, '+' + won(bp - bc)), h('div', { class: 'catbox' }, list.map(c => { const parts = [['진료', c.c_consult], ['도수', c.c_manual], ['물리', c.c_physio], ['기타', c.c_etc]].filter(x => x[1]);
+      return rowEl({ d: md(c.visit_date), name: parts.map(x => x[0]).join(' · ') || '진료', tags: [c.note], amount: won(c.paid), side: '진료비 ' + won(c.cost), details: [['진료일', c.visit_date], ...parts.map(x => [x[0] + (x[0] === '도수' || x[0] === '물리' ? '치료' : ''), won(x[1])]), ['진료비 합', won(c.cost)], c.p_silbi ? ['실비', won(c.p_silbi)] : null, c.p_visit ? ['통원', won(c.p_visit)] : null, c.p_simple ? ['간편', won(c.p_simple)] : null, ['보험금 합', won(c.paid)], ['차액', (c.paid - c.cost >= 0 ? '+' : '−') + won(Math.abs(c.paid - c.cost))], c.note ? ['메모', c.note] : null] }); })))); }
 };
 
 function render() {
@@ -493,7 +598,7 @@ function render() {
   $('tabs').firstElementChild.replaceChildren(...TABS.map(t => h('button', { class: S.tab === t[0] ? 'on' : '', onclick: () => { S.tab = t[0]; render(); window.scrollTo(0, 0); } }, h('i', {}, t[2]), t[1])));
   $('hnav').replaceChildren(S.tab === 'home' || S.tab === 'month' ? monthNav() : '');
   V[S.tab](root);
-  if (S.tab === 'home') root.append(h('div', { class: 'muted', style: { fontSize: '12px', textAlign: 'center', padding: '4px 0 0' } }, `${S.fileName || '저장된 자료'} · ${S.months.length}개월 · ${S.info.entries.toLocaleString()}건`, S.info.lastModified ? ` · 마지막 수정 ${new Date(S.info.lastModified).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''));
+  if (S.tab === 'home') root.append(h('div', { class: 'muted', style: { fontSize: '12px', textAlign: 'center', padding: '2px 0 6px' } }, `${S.fileName || '저장된 자료'} · ${S.months.length}개월 · ${S.info.entries.toLocaleString()}건`, S.info.lastModified ? ` · 마지막 수정 ${new Date(S.info.lastModified).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : ''));
   app.replaceChildren(root);
 }
 let lastErr = '';
