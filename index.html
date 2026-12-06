@@ -400,7 +400,7 @@ function entryRow(e, showYm) {
   const diff = (e.prev !== undefined && e.prev !== null && e.amount !== null) ? e.amount - e.prev : 0;
   const meta = [showYm ? ymLabel(e.ym) : null, e.pay_date ? md(e.pay_date) : e.date_note, e.method, commaNums(e.memo)].filter(Boolean).join(' · ');
   return h('div', { class: 'row' }, h('div', { class: 't' }, h('div', { class: 'nm' }, e.checked === 0 ? h('span', { class: 'tag', style: { marginLeft: 0, marginRight: '5px' } }, '미확인') : null, e.name, e.discount ? h('span', { class: 'tag' }, '할인') : null, showYm ? h('span', { class: 'tag' }, SEC_SHORT[e.section]) : null, e.expr ? h('span', { class: 'tag', title: e.expr }, '= ' + e.expr) : null), meta && h('div', { class: 'meta' }, meta)),
-    h('div', { class: 'a ' + (showYm && e.section.startsWith('INC_') ? 'pos' : '') }, h('span', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, won(e.amount)), diff ? h('small', { class: diff > 0 ? 'up' : 'down' }, (diff > 0 ? '▲' : '▼') + won(Math.abs(diff))) : null));
+    h('div', { class: 'a ' + (showYm && e.section.startsWith('INC_') ? 'pos' : '') }, h('span', {}, won(e.amount)), diff ? h('small', { class: diff > 0 ? 'up' : 'down' }, (diff > 0 ? '▲' : '▼') + won(Math.abs(diff))) : null));
 }
 
 // ── 화면 ──
@@ -424,6 +424,7 @@ V.month = root => {
   const c = cur(), p = prev();
   const entries = q('SELECT * FROM entries WHERE ym=? ORDER BY sort, id', [S.ym]);
   const pm = {}; if (p) for (const e of q('SELECT section, name, amount FROM entries WHERE ym=?', [p.ym])) { const k = e.section + '|' + normName(e.name); pm[k] = (pm[k] || 0) + (e.amount || 0); }
+  const pcat = {}; if (p) for (const r of q('SELECT section, category, SUM(COALESCE(amount,0)) AS a FROM entries WHERE ym=? GROUP BY section, category', [p.ym])) pcat[r.section + '|' + r.category] = r.a;
   const dup = {}; entries.forEach(e => { const k = e.section + '|' + normName(e.name); dup[k] = (dup[k] || 0) + 1; });
   entries.forEach(e => { const k = e.section + '|' + normName(e.name); e.prev = (['FIXED', 'CARD', 'INCARD', 'INC_FIXED'].includes(e.section) && dup[k] === 1 && pm[k] !== undefined) ? pm[k] : null; });
   const sec = (s, note) => {
@@ -431,7 +432,7 @@ V.month = root => {
     if (s === 'CASH' || s === 'INC_ETC') list = list.slice().sort((a, b) => (a.pay_date || '9999').localeCompare(b.pay_date || '9999'));
     const total = list.reduce((x, e) => x + (e.amount || 0), 0);
     const body = [];
-    if (GROUPED[s]) { const cats = []; list.forEach(e => { if (!cats.includes(e.category)) cats.push(e.category); }); for (const cat of cats) { const items = list.filter(e => e.category === cat); body.push(h('div', { class: 'cat' }, h('span', {}, cat || '(대분류 없음)'), h('span', {}, won(items.reduce((x, e) => x + (e.amount || 0), 0)))), items.map(e => entryRow(e))); } }
+    if (GROUPED[s]) { const cats = []; list.forEach(e => { if (!cats.includes(e.category)) cats.push(e.category); }); for (const cat of cats) { const items = list.filter(e => e.category === cat); const sub = items.reduce((x, e) => x + (e.amount || 0), 0); const pc = p ? (pcat[s + '|' + cat] || 0) : null; body.push(h('div', { class: 'cat' }, h('span', {}, cat || '(대분류 없음)'), h('span', {}, won(sub), pc !== null && sub !== pc ? h('small', { class: sub > pc ? 'up' : 'down', style: { marginLeft: '6px' } }, (sub > pc ? '▲' : '▼') + won(Math.abs(sub - pc))) : null)), items.map(e => entryRow(e))); } }
     else body.push(list.map(e => entryRow(e)));
     return h('div', { class: 'card' }, h('h3', {}, SEC[s], note && h('small', {}, note), h('span', { class: 'v' }, won(total))), body);
   };
