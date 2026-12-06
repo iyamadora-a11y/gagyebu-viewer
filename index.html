@@ -322,6 +322,21 @@ const man = n => { const a = Math.abs(n); return a >= 1e8 ? (n / 1e8).toFixed(1)
 const ymLabel = ym => `${ym.slice(0, 4)}년 ${+ym.slice(5)}월`;
 const ymShort = ym => `${ym.slice(2, 4)}.${ym.slice(5)}`;
 const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8)}` : '';
+// 비고 속 숫자에 천 단위 콤마: "교원(119800) 최종 54100" → "교원(119,800) 최종 54,100"
+// 그대로 두는 것: 이미 콤마·소수점이 있는 수, 0으로 시작하는 수, 연도(2026년, 2026-12-06), 전화번호처럼 '-' 사이에 낀 수, 영문·#에 붙은 코드(A1234, #4417), 10자리 이상(계좌번호 등)
+function commaNums(text) {
+  if (text === null || text === undefined || text === '') return text;
+  const s = String(text);
+  const keep = []; s.replace(/\d+(?:-\d+){2,}|0\d*(?:-\d+)+/g, (m, off) => { if (!/[\d.,]/.test(s[off - 1] || '')) keep.push([off, off + m.length]); return m; });   // 날짜·전화번호 묶음
+  return s.replace(/\d+(?:[.,]\d+)*/g, (m, off) => {
+    if (!/^\d{4,9}$/.test(m) || m[0] === '0') return m;   // 10자리 이상은 계좌번호 같은 식별 번호로 보고 그대로 둔다
+    if (keep.some(k => off >= k[0] && off < k[1])) return m;
+    const prev = s[off - 1] || '', next = s[off + m.length] || '';
+    if (/[A-Za-z#_]/.test(prev) || /[A-Za-z_]/.test(next)) return m;
+    if (m.length === 4 && +m >= 1900 && +m <= 2100 && /[년\-\/.]/.test(next)) return m;
+    return m.replace(/\B(?=(\d{3})+$)/g, ',');
+  });
+}
 const T = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
 const isDark = () => document.documentElement.dataset.theme === 'dark';
 const normName = name => String(name || '').replace(/\([^)]*(일|월분|월)\)/g, '').replace(/^\d{1,2}월\s*/, '').replace(/\s*\d{1,2}월$/, '').replace(/\s+/g, ' ').trim();
@@ -383,7 +398,7 @@ function monthNav() {
 }
 function entryRow(e, showYm) {
   const diff = (e.prev !== undefined && e.prev !== null && e.amount !== null) ? e.amount - e.prev : 0;
-  const meta = [showYm ? ymLabel(e.ym) : null, e.pay_date ? md(e.pay_date) : e.date_note, e.method, e.memo].filter(Boolean).join(' · ');
+  const meta = [showYm ? ymLabel(e.ym) : null, e.pay_date ? md(e.pay_date) : e.date_note, e.method, commaNums(e.memo)].filter(Boolean).join(' · ');
   return h('div', { class: 'row' }, h('div', { class: 't' }, h('div', { class: 'nm' }, e.checked === 0 ? h('span', { class: 'tag', style: { marginLeft: 0, marginRight: '5px' } }, '미확인') : null, e.name, e.discount ? h('span', { class: 'tag' }, '할인') : null, showYm ? h('span', { class: 'tag' }, SEC_SHORT[e.section]) : null, e.expr ? h('span', { class: 'tag', title: e.expr }, '= ' + e.expr) : null), meta && h('div', { class: 'meta' }, meta)),
     h('div', { class: 'a ' + (showYm && e.section.startsWith('INC_') ? 'pos' : '') }, h('span', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, won(e.amount)), diff ? h('small', { class: diff > 0 ? 'up' : 'down' }, (diff > 0 ? '▲' : '▼') + won(Math.abs(diff))) : null));
 }
