@@ -380,7 +380,7 @@ function monthNav() {
 function entryRow(e, showYm) {
   const diff = (e.prev !== undefined && e.prev !== null && e.amount !== null) ? e.amount - e.prev : 0;
   const meta = [showYm ? ymLabel(e.ym) : null, e.pay_date ? md(e.pay_date) : e.date_note, e.method, e.memo].filter(Boolean).join(' · ');
-  return h('div', { class: 'row' }, h('div', { class: 't' }, h('div', { class: 'nm' }, e.name, e.discount ? h('span', { class: 'tag' }, '할인') : null, showYm ? h('span', { class: 'tag' }, SEC_SHORT[e.section]) : null, e.expr ? h('span', { class: 'tag', title: e.expr }, '= ' + e.expr) : null), meta && h('div', { class: 'meta' }, meta)),
+  return h('div', { class: 'row' }, h('div', { class: 't' }, h('div', { class: 'nm' }, e.checked === 0 ? h('span', { class: 'tag', style: { marginLeft: 0, marginRight: '5px' } }, '미확인') : null, e.name, e.discount ? h('span', { class: 'tag' }, '할인') : null, showYm ? h('span', { class: 'tag' }, SEC_SHORT[e.section]) : null, e.expr ? h('span', { class: 'tag', title: e.expr }, '= ' + e.expr) : null), meta && h('div', { class: 'meta' }, meta)),
     h('div', { class: 'a ' + (showYm && e.section.startsWith('INC_') ? 'pos' : '') }, h('span', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, won(e.amount)), diff ? h('small', { class: diff > 0 ? 'up' : 'down' }, (diff > 0 ? '▲' : '▼') + won(Math.abs(diff))) : null));
 }
 
