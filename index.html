@@ -48,6 +48,9 @@ nav.tabs button.on{color:var(--accent);font-weight:700}
 .card h3{margin:0 0 10px;font-size:14px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px}
 .card h3 small{font-weight:400;color:var(--muted);font-size:12px}
 .card h3 .v{margin-left:auto;font-size:15px}
+.card h3 .v{white-space:nowrap}
+.card h3 .v .sd{font-size:11.5px;font-weight:600;margin-left:6px}
+.card h3 .v .sd.up{color:var(--up)}.card h3 .v .sd.down{color:var(--down)}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .kpis .card{margin:0;padding:12px}
 .kpi .l{font-size:12px;color:var(--muted)}
@@ -434,7 +437,9 @@ V.month = root => {
     const body = [];
     if (GROUPED[s]) { const cats = []; list.forEach(e => { if (!cats.includes(e.category)) cats.push(e.category); }); for (const cat of cats) { const items = list.filter(e => e.category === cat); const sub = items.reduce((x, e) => x + (e.amount || 0), 0); const pc = p ? (pcat[s + '|' + cat] || 0) : null; body.push(h('div', { class: 'cat' }, h('span', {}, cat || '(대분류 없음)'), h('span', {}, won(sub), pc !== null && sub !== pc ? h('small', { class: sub > pc ? 'up' : 'down', style: { marginLeft: '6px' } }, (sub > pc ? '▲' : '▼') + won(Math.abs(sub - pc))) : null)), items.map(e => entryRow(e))); } }
     else body.push(list.map(e => entryRow(e)));
-    return h('div', { class: 'card' }, h('h3', {}, SEC[s], note && h('small', {}, note), h('span', { class: 'v' }, won(total))), body);
+    const pt = p ? (p.bySection[s] || 0) : null;      // 구획 합계의 전월 대비 (PC 화면과 같게)
+    const sd = pt !== null && total !== pt ? h('small', { class: 'sd ' + (total > pt ? 'up' : 'down') }, (total > pt ? '▲' : '▼') + won(Math.abs(total - pt))) : null;
+    return h('div', { class: 'card' }, h('h3', {}, SEC[s], note && h('small', {}, note), h('span', { class: 'v', 'data-sec': s }, won(total), sd)), body);
   };
   root.append(sec('FIXED'), sec('CASH'), sec('CARD', '카드별 청구액'), h('div', { class: 'grand' }, h('span', {}, '지출 합'), h('span', { class: 'v neg' }, won(c.expense) + '원')), sec('INCARD', '지출 합에서 제외'), sec('INC_FIXED'), sec('INC_ETC'), h('div', { class: 'grand' }, h('span', {}, '수입 합'), h('span', { class: 'v pos' }, won(c.income) + '원')));
 };
