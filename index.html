@@ -375,7 +375,7 @@ const WASM_B64 = 'AGFzbQEAAAABoARFYAJ/fwF/YAF/AX9gA39/fwBgA39/fwF/YAF/AGACf38AYA
 const SEC = { FIXED: '고정지출(현금)', CASH: '기타 현금 지출', CARD: '카드', INCARD: '카드값에 포함', INC_FIXED: '고정 수입', INC_ETC: '기타 수입' };
 const SEC_SHORT = { FIXED: '고정', CASH: '현금', CARD: '카드', INCARD: '카드 포함', INC_FIXED: '고정 수입', INC_ETC: '기타 수입' };
 const GROUPED = { FIXED: 1, INC_FIXED: 1 };
-const S = { cstmt: '', cq: '', fold: {}, mview: 'exp', db: null, tab: 'home', ym: null, months: [], q: '', secs: [], charts: [], info: null, fileName: '' };
+const S = { cmode: 'card', cym: null, ciss: '', gym: null, cq: '', fold: {}, mview: 'exp', db: null, tab: 'home', ym: null, months: [], q: '', secs: [], charts: [], info: null, fileName: '' };
 const $ = id => document.getElementById(id);
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -552,14 +552,23 @@ V.cards = root => {
   let has = false; try { has = q("SELECT 1 AS x FROM sqlite_master WHERE type='table' AND name='card_tx'").length > 0 && q('SELECT COUNT(*) AS n FROM card_tx')[0].n > 0; } catch (e) { has = false; }
   if (!has) { root.append(h('div', { class: 'card muted', style: { textAlign: 'center', padding: '28px 16px' } }, h('b', { style: { display: 'block', color: 'var(--ink)', marginBottom: '6px' } }, '카드 명세서가 아직 없습니다'), 'PC 가계부의 “소비 분석”에서 카드 명세서를 가져온 뒤, 데이터 파일을 다시 열면 여기에 표시됩니다.')); return; }
   const stmts = q('SELECT issuer, stmt_ym, COUNT(*) AS n, SUM(billed) AS b FROM card_tx GROUP BY issuer, stmt_ym ORDER BY stmt_ym DESC, issuer');
-  if (S.cstmt && !stmts.some(x => x.stmt_ym + '|' + x.issuer === S.cstmt)) S.cstmt = '';
-  if (!S.cstmt && stmts.length === 1) S.cstmt = stmts[0].stmt_ym + '|' + stmts[0].issuer;
-  if (stmts.length > 1) root.append(h('div', { class: 'chips', style: { paddingTop: 0, marginBottom: '10px' } }, [['', '전체'], ...stmts.map(x => [x.stmt_ym + '|' + x.issuer, `${ymShort(x.stmt_ym)} ${x.issuer.replace(/카드$/, '')}`])].map(([k, l]) => h('button', { class: 'chip' + (S.cstmt === k ? ' on' : ''), onclick: () => { S.cstmt = k; render(); } }, l))));
-  const [ym, iss] = S.cstmt ? S.cstmt.split('|') : [null, null];
-  const tx = S.cstmt ? q('SELECT * FROM card_tx WHERE stmt_ym=? AND issuer=? ORDER BY use_date DESC, id', [ym, iss]) : q('SELECT * FROM card_tx ORDER BY use_date DESC, id');
+  root.append(h('div', { class: 'seg2', role: 'tablist' }, [['card', '카드 분석'], ['all', '가계부 통합']].map(([k, l]) => h('button', { class: S.cmode === k ? 'on' : '', role: 'tab', 'aria-selected': String(S.cmode === k), onclick: () => { S.cmode = k; render(); window.scrollTo(0, 0); } }, l))));
+  if (S.cmode === 'all') { cardsCombined(root); return; }
+  const cmonths = [...new Set(stmts.map(x => x.stmt_ym))];
+  if (S.cym === null || (S.cym && !cmonths.includes(S.cym))) S.cym = cmonths[0];
+  const issuers = [...new Set(stmts.filter(x => !S.cym || x.stmt_ym === S.cym).map(x => x.issuer))];
+  if (S.ciss && !issuers.includes(S.ciss)) S.ciss = '';
+  const chipRow = (list, cur, set) => h('div', { class: 'chips', style: { paddingTop: 0, marginBottom: '8px' } }, list.map(([k, l]) => h('button', { class: 'chip' + (cur === k ? ' on' : ''), onclick: () => { set(k); render(); } }, l)));
+  if (cmonths.length > 1) root.append(chipRow([['', '전체 기간'], ...cmonths.map(m => [m, ymShort(m) + ' 청구'])], S.cym, v => { S.cym = v; }));
+  if (issuers.length > 1) root.append(chipRow([['', `모든 카드 ${issuers.length}`], ...issuers.map(x => [x, x.replace(/카드$/, '')])], S.ciss, v => { S.ciss = v; }));
+  const ym = S.cym || null, iss = S.ciss || null;
+  const tx = q(`SELECT * FROM card_tx ${ym || iss ? 'WHERE ' + [ym ? 'stmt_ym=?' : null, iss ? 'issuer=?' : null].filter(Boolean).join(' AND ') : ''} ORDER BY use_date DESC, id`, [ym, iss].filter(Boolean));
+  if (!tx.length) { root.append(h('div', { class: 'card muted' }, '내역이 없습니다.')); return; }
   const paid = tx.filter(t => t.billed); const total = tx.reduce((a, t) => a + t.billed, 0);
   root.append(sum3([['청구액', total, 'neg'], ['건수', paid.length, '', undefined, paid.length + '건'], ['건당 평균', paid.length ? total / paid.length : 0, '']]));
-  root.append(h('div', { class: 'muted', style: { fontSize: '12px', textAlign: 'center', margin: '-4px 0 10px' } }, (S.cstmt ? `${ymLabel(ym)} 청구 · ${iss} · ` : '') + `이용일 ${tx[tx.length - 1].use_date} ~ ${tx[0].use_date}`));
+  root.append(h('div', { class: 'muted', style: { fontSize: '12px', textAlign: 'center', margin: '-4px 0 10px' } }, [ym ? `${ymLabel(ym)} 청구` : '전체 기간', iss || (issuers.length > 1 ? `카드 ${issuers.length}개` : issuers[0]), `이용일 ${tx[tx.length - 1].use_date} ~ ${tx[0].use_date}`].join(' · ')));
+  if (!iss && issuers.length > 1) { const bi = Object.values(tx.reduce((m, t) => { m[t.issuer] = m[t.issuer] || { k: t.issuer, b: 0, c: 0 }; m[t.issuer].b += t.billed; if (t.billed) m[t.issuer].c++; return m; }, {})).sort((a, b) => b.b - a.b); const mxi = Math.max(1, ...bi.map(x => x.b));
+    root.append(secCard('카드사별', '누르면 그 카드만', null, h('div', { class: 'catbox' }, bi.map(x => { const r = rowEl({ wide: true, d: Math.round(total ? x.b / total * 100 : 0) + '%', name: x.k, tags: [x.c + '건'], amount: won(x.b), bar: x.b / mxi }); r.classList.remove('flat'); r.style.cursor = 'pointer'; r.addEventListener('click', () => { S.ciss = x.k; render(); window.scrollTo(0, 0); }); return r; })))); }
   const grp = (keyFn) => { const g = new Map(); for (const t of tx) { const k = keyFn(t); if (!g.has(k)) g.set(k, { key: k, billed: 0, count: 0, items: [] }); const o = g.get(k); o.billed += t.billed; if (t.billed) o.count++; o.items.push(t); } return [...g.values()].sort((a, b) => b.billed - a.billed); };
   const cats = grp(t => t.category || '기타').filter(c => c.billed || c.count); const names = cats.map(c => c.key); const col = c => (isDark() ? CATC_D : CATC_L)[Math.max(0, names.indexOf(c)) % 17];
   const box = h('div', { class: 'pad' }); const mxc = Math.max(1, ...cats.map(c => c.billed));
@@ -568,7 +577,7 @@ V.cards = root => {
   chart(box, { type: 'doughnut', data: { labels: names, datasets: [{ data: cats.map(c => Math.max(0, c.billed)), backgroundColor: names.map(col), borderWidth: 2, borderColor: T('surface') }] }, options: { cutout: '60%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, generateLabels: ch => ch.data.labels.slice(0, 9).map((l, i) => ({ text: `${l} ${Math.round(cats[i].billed / (total || 1) * 100)}%`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: T('surface'), fontColor: T('ink-2'), index: i })) } }, tooltip: { callbacks: { label: x => ` ${won(x.raw)}원` } } } } });
   const mer = grp(t => t.merchant).filter(m => m.billed).slice(0, 10); const mxm = Math.max(1, ...mer.map(m => m.billed));
   root.append(secCard('많이 쓴 곳', '금액이 큰 순서', null, h('div', { class: 'catbox' }, mer.map((m, i) => rowEl({ d: String(i + 1), name: m.key, tags: [m.items[0].category, m.count > 1 ? m.count + '회' : null], amount: won(m.billed), bar: m.billed / mxm, details: m.items.filter(t => t.billed).slice(0, 8).map(t => [t.use_date + (t.inst_total ? ` · 할부 ${t.inst_no}/${t.inst_total}` : ''), won(t.billed)]) })))));
-  const latest = S.cstmt ? ym : stmts[0].stmt_ym; const inst = tx.filter(t => t.inst_total && t.stmt_ym === latest).sort((a, b) => b.balance - a.balance || b.billed - a.billed);
+  const latest = ym || stmts[0].stmt_ym; const inst = tx.filter(t => t.inst_total && t.stmt_ym === latest).sort((a, b) => b.balance - a.balance || b.billed - a.billed);
   if (inst.length) root.append(secCard('할부 현황', `${inst.length}건 · 이번 결제 ${won(inst.reduce((a, t) => a + t.billed, 0))}`, h('b', {}, '잔액 ' + won(inst.reduce((a, t) => a + t.balance, 0))), h('div', { class: 'catbox' }, inst.map(t => rowEl({ wide: true, d: `${t.inst_no}/${t.inst_total}`, name: t.merchant, amount: won(t.billed), side: t.balance ? '잔액 ' + won(t.balance) : '완납', details: [['이용일', t.use_date], ['총 이용금액', won(t.amount)], ['이번 결제', won(t.billed)], ['결제 후 잔액', won(t.balance)], ['남은 회차', (t.inst_total - t.inst_no) + '회'], ['분류', t.category]] })))));
   const wd = Array.from({ length: 7 }, () => 0); for (const t of paid.filter(t => t.kind !== '할부' || t.inst_no === 1)) wd[new Date(t.use_date + 'T00:00:00Z').getUTCDay()] += t.billed;
   const wbox = h('div', { class: 'pad' }); root.append(secCard('요일별 이용', '할부는 첫 회차만', h('b', {}, '일월화수목금토'[wd.indexOf(Math.max(...wd))] + '요일 최다'), wbox));
@@ -576,10 +585,43 @@ V.cards = root => {
   wbox.firstChild.style.height = '170px';
   const out = h('div', {}); let timer;
   const list = () => { const toks = S.cq.trim().split(/\s+/).filter(Boolean); const rows = tx.filter(t => toks.every(k => `${t.merchant} ${t.merchant_raw} ${t.category} ${t.card}`.includes(k)));
-    out.replaceChildren(secCard('이용 내역', rows.length > 150 ? '최근 150건 표시' : '최근 순', h('b', {}, `${rows.length}건 · ${won(rows.reduce((a, t) => a + t.billed, 0))}`), rows.length ? h('div', { class: 'catbox' }, rows.slice(0, 150).map(t => rowEl({ wide: true, d: md(t.use_date), name: t.merchant, tags: [t.category, t.kind === '할부' ? `할부 ${t.inst_no}/${t.inst_total}` : (t.kind && t.kind !== '일시불' ? t.kind : null)], amount: won(t.billed), details: [['이용일', t.use_date], ['카드', t.card], ['분류', t.category], t.amount !== t.billed ? ['이용금액', won(t.amount)] : null, t.via ? ['결제대행', t.via] : null, t.foreign_cur ? ['외화', `${t.foreign_cur} ${t.foreign_amt}`] : null, t.reward ? ['예상 적립/할인', won(t.reward)] : null, ['명세서 표기', t.merchant_raw]] }))) : h('div', { class: 'pad muted' }, '결과가 없습니다.'))); };
+    out.replaceChildren(secCard('이용 내역', rows.length > 150 ? '최근 150건 표시' : '최근 순', h('b', {}, `${rows.length}건 · ${won(rows.reduce((a, t) => a + t.billed, 0))}`), rows.length ? h('div', { class: 'catbox' }, rows.slice(0, 150).map(t => rowEl({ wide: true, d: md(t.use_date), name: t.merchant, tags: [t.category, t.kind === '할부' ? `할부 ${t.inst_no}/${t.inst_total}` : (t.kind && t.kind !== '일시불' ? t.kind : null)], amount: won(t.billed), details: [['이용일', t.use_date], ['카드', `${t.issuer} · ${t.card}`], ['분류', t.category], t.amount !== t.billed ? ['이용금액', won(t.amount)] : null, t.via ? ['결제대행', t.via] : null, t.foreign_cur ? ['외화', `${t.foreign_cur} ${t.foreign_amt}`] : null, t.reward ? ['예상 적립/할인', won(t.reward)] : null, ['명세서 표기', t.merchant_raw]] }))) : h('div', { class: 'pad muted' }, '결과가 없습니다.'))); };
   root.append(h('input', { type: 'search', value: S.cq, placeholder: '가맹점 · 분류 검색', enterkeyhint: 'search', style: { marginBottom: '10px' }, oninput: e => { S.cq = e.target.value; clearTimeout(timer); timer = setTimeout(list, 200); } }), out);
   list();
 };
+// 가계부 통합: 고정지출·현금(가계부) + 카드(명세서 분류). PC의 cards.combined 와 같은 계산
+function cardsCombined(root) {
+  const months = [...new Set([...S.months.map(m => m.ym), ...q('SELECT DISTINCT stmt_ym AS ym FROM card_tx').map(r => r.ym)])].sort().reverse();
+  if (!S.gym || !months.includes(S.gym)) S.gym = months[0];
+  const ym = S.gym;
+  root.append(h('div', { class: 'chips', style: { paddingTop: 0, marginBottom: '8px' } }, months.slice(0, 12).map(m => h('button', { class: 'chip' + (m === ym ? ' on' : ''), onclick: () => { S.gym = m; render(); } }, ymShort(m)))));
+  const t = S.months.find(m => m.ym === ym) || { income: 0, expense: 0, saving: 0, bySection: {}, fixedByCat: {} };
+  const ent = q('SELECT * FROM entries WHERE ym=? ORDER BY sort, id', [ym]); const tx = q('SELECT * FROM card_tx WHERE stmt_ym=?', [ym]);
+  const stm = Object.values(tx.reduce((m, x) => { m[x.issuer] = m[x.issuer] || { issuer: x.issuer, billed: 0, n: 0 }; m[x.issuer].billed += x.billed; m[x.issuer].n++; return m; }, {})).sort((a, b) => b.billed - a.billed);
+  const cards = ent.filter(e => e.section === 'CARD').map(e => ({ ...e, used: false })); const recon = [];
+  for (const s of stm) { const key = s.issuer.replace(/카드$/, ''); const best = cards.filter(c => !c.used && c.name.includes(key)).sort((a, b) => Math.abs((a.amount || 0) - s.billed) - Math.abs((b.amount || 0) - s.billed))[0] || null; if (best) best.used = true; recon.push({ name: best ? best.name : s.issuer, ledger: best ? (best.amount || 0) : null, statement: s.billed, diff: best ? s.billed - (best.amount || 0) : null, n: s.n }); }
+  for (const c of cards.filter(c => !c.used && c.amount)) recon.push({ name: c.name, ledger: c.amount, statement: null, diff: null, n: 0 });
+  const parts = [];
+  for (const [cat, amt] of Object.entries(t.fixedByCat)) if (amt) parts.push({ group: '고정지출', label: cat, amount: amt });
+  if (t.bySection.CASH) parts.push({ group: '현금', label: '기타 현금 지출', amount: t.bySection.CASH });
+  const bc = {}; for (const x of tx) bc[x.category || '기타'] = (bc[x.category || '기타'] || 0) + x.billed;
+  for (const [cat, amt] of Object.entries(bc)) if (amt) parts.push({ group: '카드', label: cat, amount: amt });
+  for (const r of recon.filter(r => r.statement === null)) parts.push({ group: '카드(청구액)', label: r.name, amount: r.ledger });
+  parts.sort((a, b) => b.amount - a.amount);
+  const fixed = t.bySection.FIXED || 0, cash = t.bySection.CASH || 0, card = parts.filter(p => p.group.startsWith('카드')).reduce((a, p) => a + p.amount, 0), total = fixed + cash + card;
+  root.append(sum3([['총지출', total, 'neg'], ['고정+현금', fixed + cash, ''], ['카드', card, '']]));
+  const notes = []; if (!ent.length) notes.push(`${ymLabel(ym)} 가계부가 아직 없어 카드 명세서만 반영했습니다.`); if (!tx.length) notes.push('이 달 청구 명세서가 없어 카드는 가계부의 청구액 그대로입니다.'); else if (ent.length && total !== t.expense) notes.push(`가계부 지출 합 ${won(t.expense)}과 ${won(Math.abs(total - t.expense))} 차이 (아래 카드 대조 참고)`);
+  if (notes.length) root.append(h('div', { class: 'muted', style: { fontSize: '12px', textAlign: 'center', margin: '-4px 0 10px' } }, notes.join(' · ')));
+  if (!parts.length) { root.append(h('div', { class: 'card muted' }, '이 달에는 지출 자료가 없습니다.')); return; }
+  const labels = parts.map(p => p.label); const colOf = p => (isDark() ? CATC_D : CATC_L)[parts.indexOf(p) % 17];
+  const box = h('div', { class: 'pad' }); const mx = Math.max(1, ...parts.map(p => p.amount)); const top9 = parts.slice(0, 9);
+  root.append(secCard('전체 지출 구성', '가계부 대분류 + 카드 분류', h('b', {}, parts.length + '개'), [box, h('div', { class: 'catbox' }, parts.map(p => { const r = rowEl({ wide: true, d: Math.round(total ? p.amount / total * 100 : 0) + '%', name: h('span', {}, h('i', { style: { display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', background: colOf(p), marginRight: '7px' } }), p.label), tags: [p.group], amount: won(p.amount), bar: Math.max(0, p.amount) / mx }); r.querySelector('.bar i').style.background = colOf(p); return r; }))]));
+  chart(box, { type: 'doughnut', data: { labels: top9.map(p => p.label), datasets: [{ data: top9.map(p => Math.max(0, p.amount)), backgroundColor: top9.map(colOf), borderWidth: 2, borderColor: T('surface') }] }, options: { cutout: '60%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, generateLabels: ch => ch.data.labels.map((l, i) => ({ text: `${l.length > 9 ? l.slice(0, 9) + '…' : l} ${Math.round(top9[i].amount / (total || 1) * 100)}%`, fillStyle: ch.data.datasets[0].backgroundColor[i], strokeStyle: T('surface'), fontColor: T('ink-2'), index: i })) } }, tooltip: { callbacks: { label: x => ` ${won(x.raw)}원` } } } } });
+  if (recon.length) root.append(secCard('카드 대조', '가계부 청구액 ↔ 명세서 합계', null, h('div', { class: 'catbox' }, recon.map(r => rowEl({ d: '', name: r.name, amount: won(r.statement !== null ? r.statement : r.ledger), side: r.statement === null ? '명세서 없음' : r.ledger === null ? '가계부에 없음' : r.diff === 0 ? '일치' : `가계부 ${won(r.ledger)} · 차이 ${r.diff > 0 ? '+' : '−'}${won(Math.abs(r.diff))}`, details: [['가계부', r.ledger === null ? '없음' : won(r.ledger)], ['명세서', r.statement === null ? '없음' : `${won(r.statement)} (${r.n}건)`]] })))));
+  const mer = {}; for (const x of tx) { if (!x.billed) continue; mer[x.merchant] = mer[x.merchant] || { name: x.merchant, amount: 0, tag: x.category, src: x.issuer }; mer[x.merchant].amount += x.billed; }
+  const top = [...ent.filter(e => (e.section === 'FIXED' || e.section === 'CASH') && e.amount > 0).map(e => ({ name: e.name, amount: e.amount, tag: e.category || '현금', src: '가계부' })), ...Object.values(mer)].sort((a, b) => b.amount - a.amount).slice(0, 12); const mxt = Math.max(1, ...top.map(x => x.amount));
+  root.append(secCard('큰 지출', '가계부 항목 + 카드 가맹점', null, h('div', { class: 'catbox' }, top.map((x, i) => rowEl({ d: String(i + 1), name: x.name, tags: [x.tag, x.src], amount: won(x.amount), bar: x.amount / mxt })))));
+}
 V.search = root => {
   const out = h('div', {});
   const run = () => {
